@@ -1,0 +1,302 @@
+Here is a step-by-step guide to building the Simple Interest Calculator, setting up the Git repository, configuring Jenkins via Docker for a CI/CD pipeline, and making a subsequent design update.
+
+For simplicity, we will build the application using HTML, CSS, and JavaScript, as it runs directly in any browser without needing complex backend setups.
+
+Step 1: Create the Application Code
+Create a new directory named si-calculator and add the following three files.
+
+1. index.html
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Interest Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="calculator-container">
+        <h2>Simple Interest Calculator</h2>
+        
+        <div class="input-group">
+            <label for="principal">Principal Amount ($):</label>
+            <input type="number" id="principal" placeholder="Enter principal">
+        </div>
+
+        <div class="input-group">
+            <label for="rate">Rate of Interest (%):</label>
+            <input type="number" id="rate" placeholder="Enter annual interest rate">
+        </div>
+
+        <div class="input-group">
+            <label for="years">Time (Years):</label>
+            <input type="number" id="years" placeholder="Enter number of years">
+        </div>
+
+        <button id="calculate-btn">Calculate</button>
+
+        <div class="result-box">
+            <h3>Result:</h3>
+            <p>Simple Interest: <span id="si-output">$0.00</span></p>
+            <p>Total Amount: <span id="total-output">$0.00</span></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+2. style.css (Initial Theme: Blue)
+CSS
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.calculator-container {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    width: 350px;
+}
+
+h2 {
+    text-align: center;
+    color: #007bff; /* Initial Theme Color */
+    margin-bottom: 20px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #333;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff; /* Initial Button Color */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+}
+
+.result-box p {
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+span {
+    font-weight: bold;
+    color: #333;
+}
+3. script.js
+JavaScript
+document.getElementById('calculate-btn').addEventListener('click', function() {
+    const P = parseFloat(document.getElementById('principal').value);
+    const R = parseFloat(document.getElementById('rate').value);
+    const N = parseFloat(document.getElementById('years').value);
+
+    if (isNaN(P) || isNaN(R) || isNaN(N) || P <= 0 || R <= 0 || N <= 0) {
+        alert("Please enter valid positive numbers in all fields.");
+        return;
+    }
+
+    // Formula: SI = (P * R * N) / 100
+    const interest = (P * R * N) / 100;
+    const total = P + interest;
+
+    document.getElementById('si-output').innerText = `$${interest.toFixed(2)}`;
+    document.getElementById('total-output').innerText = `$${total.toFixed(2)}`;
+});
+Step 2: Initialize Git and Push to GitHub
+Create a blank repository named si-calculator on GitHub. Do not initialize it with a README yet.
+
+Open your local terminal inside your project directory and run:
+
+Bash
+# Initialize git
+git init
+
+# Add files and create initial commit
+git add .
+git commit -m "Initial commit: Simple Interest Calculator implementation"
+
+# Link your local repo to GitHub (replace with your actual GitHub URL)
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/si-calculator.git
+
+# Push to GitHub
+git push -u origin main
+Step 3: Add the README.md File
+Create a file named README.md in your project folder with the following content:
+
+Markdown
+# Simple Interest Calculator
+
+A lightweight, responsive web application to calculate simple interest quickly based on Principal, Rate, and Time.
+
+## Formula Used
+$$SI = \frac{P \times R \times N}{100}$$
+
+Where:
+* **P** = Principal Amount
+* **R** = Annual Interest Rate (%)
+* **N** = Time (In Years)
+
+## Setup Instructions
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/YOUR_USERNAME/si-calculator.git](https://github.com/YOUR_USERNAME/si-calculator.git)
+Navigate to the project directory.
+
+Open index.html directly in any modern web browser to run the application. No web server required!
+
+
+Commit and push this documentation file:
+```bash
+git add README.md
+git commit -m "Docs: Add comprehensive README file"
+git push origin main
+Step 4: Install Jenkins using Docker & Setup CI/CD
+1. Run Jenkins Container
+Execute this command in your terminal to spin up a persistent Jenkins instance with Docker:
+
+Bash
+docker run -d \
+  -p 8080:8080 \
+  -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  --name jenkins-server \
+  jenkins/jenkins:lts
+Access Jenkins by visiting http://localhost:8080 in your web browser.
+
+To retrieve the initial administrator password, run:
+
+Bash
+docker logs jenkins-server
+Copy the long alphanumeric key, paste it into the UI setup wizard, and select "Install suggested plugins".
+
+2. Configure a Jenkins CI/CD Pipeline
+On the Jenkins dashboard, click New Item.
+
+Enter the name SI-Calculator-Pipeline and select Pipeline, then click OK.
+
+Scroll down to the Pipeline section.
+
+Set the Definition to Pipeline script.
+
+Paste the following declaration code (this runs a simulated build/test checklist):
+
+Groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone Repository') {
+            steps {
+                echo 'Pulling latest code from GitHub...'
+                // For public repositories, pulling via git step is direct
+                git 'https://github.com/YOUR_USERNAME/si-calculator.git'
+            }
+        }
+        stage('Lint & Validate HTML/CSS') {
+            steps {
+                echo 'Validating application integrity...'
+                // Simulation of linting/static code tests
+                sh 'test -f index.html'
+                sh 'test -f style.css'
+                sh 'test -f script.js'
+            }
+        }
+        stage('Deploy Sandbox') {
+            steps {
+                echo 'Application successfully compiled and ready for deployment!'
+            }
+        }
+    }
+}
+Click Save and then click Build Now to trigger your pipeline run.
+
+Step 5: Clone, Modify, and Push Updates
+Now, let's simulate updating the codebase via a separate local workspace directory to change the theme color from Blue to Teal/Emerald Green.
+
+1. Clone into a New Local Directory
+Bash
+cd ..
+git clone https://github.com/YOUR_USERNAME/si-calculator.git si-calculator-updated
+cd si-calculator-updated
+2. Modify style.css
+Open style.css and modify the theme colors inside h2 and button selectors:
+
+CSS
+/* Change color under h2 */
+h2 {
+    text-align: center;
+    color: #059669; /* New Emerald Green color */
+    margin-bottom: 20px;
+}
+
+/* Change color and hover state under button */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #059669; /* New Emerald Green color */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background-color: #047857; /* Darker green on hover */
+}
+3. Commit and Push Changes
+Verify your changes, record the commit, and sync it back upstream:
+
+Bash
+# Verify changes
+git diff
+
+# Stage and Commit
+git add style.css
+git commit -m "UI Improvement: Updated primary theme color from blue to emerald green"
+
+# Push back to GitHub
+git push origin main
+Running git log --oneline will now reveal a clean, sequential project history detailing the structural creation, documentation update, and visual enhancement phases.
